@@ -9,6 +9,10 @@
  *   MenuGroup { title, note?, items: MenuItem[] }
  *
  * `mark` mirrors the printed menu's symbols: favourite ★ · lighter 🌿 · spicy 🌶
+ *
+ * The live site takes dishes and prices from NanoTek Commerce (see live-menu.ts).
+ * This file supplies the marks and notes, and is the fallback if Commerce is down.
+ * Change prices in Commerce's Catalog, not here.
  */
 
 export type MenuMark = 'favourite' | 'lighter' | 'spicy';

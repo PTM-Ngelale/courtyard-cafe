@@ -6,12 +6,16 @@ import { Tag } from "@/components/Tag";
 import { Photo } from "@/components/Photo";
 import { Logo } from "@/components/Logo";
 import { Venue3D } from "@/components/Venue3D";
-import { FAVOURITES } from "@/data/menu-layout";
+import { getMenuLayout } from "@/data/menu-layout";
 import { GALLERY_PREVIEW } from "@/data/gallery";
 import { contact, hours, hoursSummary } from "@/data/site";
 
 
-export default function HomePage() {
+// Favourite prices come from NanoTek Commerce; refresh every 5 minutes.
+export const revalidate = 300;
+
+export default async function HomePage() {
+  const { favourites } = await getMenuLayout();
   return (
     <>
       <Header />
@@ -115,7 +119,7 @@ export default function HomePage() {
             <p className="section-subline">{hoursSummary.kitchen}</p>
           </div>
           <ul className="favourites-grid" data-reveal-stagger>
-            {FAVOURITES.map((f) => (
+            {favourites.map((f) => (
               <li className="favourite" key={f.name}>
                 <figure className="favourite__photo">
                   <Photo

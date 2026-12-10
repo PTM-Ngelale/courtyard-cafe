@@ -6,7 +6,7 @@ import { MenuMark, MARK_LABELS } from '@/components/MenuGroup';
 import { DrinkCard } from '@/components/DrinkCard';
 import { MenuTabs } from '@/components/MenuTabs';
 import type { MenuMark as MenuMarkKind } from '@/data/menu';
-import { DRINKS, MENU_SECTIONS } from '@/data/menu-layout';
+import { getMenuLayout } from '@/data/menu-layout';
 import { hoursSummary } from '@/data/site';
 
 export const metadata: Metadata = {
@@ -16,7 +16,11 @@ export const metadata: Metadata = {
   alternates: { canonical: '/menu/' },
 };
 
-export default function MenuPage() {
+// Prices and dishes come from NanoTek Commerce; refresh every 5 minutes.
+export const revalidate = 300;
+
+export default async function MenuPage() {
+  const { sections, drinks } = await getMenuLayout();
   return (
     <>
       <Header />
@@ -44,7 +48,7 @@ export default function MenuPage() {
             </div>
             <p className="section-subline">{hoursSummary.kitchen}</p>
           </div>
-          <MenuTabs sections={MENU_SECTIONS} />
+          <MenuTabs sections={sections} />
           <p className="menu-legend" data-reveal>
             {(Object.keys(MARK_LABELS) as MenuMarkKind[]).map((mark) => (
               <span key={mark}>
@@ -64,7 +68,7 @@ export default function MenuPage() {
             <p className="section-subline">{hoursSummary.bar}</p>
           </div>
           <div className="drinks-grid">
-            {DRINKS.map((group) => (
+            {drinks.map((group) => (
               <DrinkCard key={group.title} group={group} />
             ))}
           </div>
