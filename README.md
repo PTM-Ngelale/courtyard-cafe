@@ -95,8 +95,13 @@ Code here: `src/lib/commerce.ts` (API client), `src/components/BookingForm.tsx`,
 `src/components/OrderConfirmation.tsx`. `NEXT_PUBLIC_COMMERCE_API` overrides
 the API base (defaults to the live Commerce store).
 
-The printed menu on the site (`src/data/menu.ts`) is separate from the order
-menu in Commerce: when prices change, update both.
+The menu page and the home page favourites also read from Commerce
+(`src/data/live-menu.ts`, refreshed every 5 minutes), so **Commerce's Catalog
+is the only place to change dishes and prices**. A dish switched off there
+disappears from the site; a new one appears in its category (new food
+categories join the last tab). `src/data/menu.ts` now only supplies the
+★ 🌿 🌶 marks, group notes and which categories are drinks, and is the
+fallback menu if Commerce can't be reached.
 
 The site's domain must be listed under **allowed websites** in Commerce's
 order settings, or the browser blocks the order form's calls.
