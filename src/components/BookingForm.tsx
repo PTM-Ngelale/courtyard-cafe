@@ -1,29 +1,21 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { MAX_QUANTITY, formatNaira, orderGroups, orderItemsById } from '@/lib/order-menu';
-import { DELIVERY_FEE_NAIRA, deliverySlots, type DeliverySlot } from '@/lib/delivery';
+import { formatKobo, getJson, groupByCategory, type Area, type Menu, type MenuItem } from '@/lib/commerce';
 import { CART_KEY } from './ClearCart';
 
 /**
- * Delivery order form for Reef Court Estate residents, all in the browser:
- * pick items, give an address and a time, then pay on Paystack's checkout
- * page. /api/checkout re-checks and re-prices everything before payment.
+ * Delivery order form for Reef Court Estate residents. The menu, prices,
+ * delivery times and address list come from NanoTek Commerce, which also
+ * re-checks and re-prices everything before sending the customer to Paystack.
  */
-
-interface Street {
-  id: number;
-  street_name: string;
-}
 
 type Cart = Record<string, number>;
 
 function loadCart(): Cart {
   try {
     const raw = sessionStorage.getItem(CART_KEY);
-    const parsed = raw ? (JSON.parse(raw) as Cart) : {};
-    // Drop anything that's left the menu since the cart was saved.
-    return Object.fromEntries(Object.entries(parsed).filter(([id]) => orderItemsById.has(id)));
+    return raw ? (JSON.parse(raw) as Cart) : {};
   } catch {
     return {};
   }
@@ -38,6 +30,8 @@ function saveCart(cart: Cart) {
 }
 
 export default function BookingForm() {
+  const [menu, setMenu] = useState<Menu | null>(null);
+  const [areas, setAreas] = useState<Area[]>([]);
   const [step, setStep] = useState<'menu' | 'details'>('menu');
   const [cart, setCart] = useState<Cart>({});
   const [groupIndex, setGroupIndex] = useState(0);
@@ -46,77 +40,54 @@ export default function BookingForm() {
     customer_name: '',
     customer_phone: '',
     customer_email: '',
-    house_number: '',
-    preferred_time: '',
+    deliver_at: '',
     notes: '',
   });
-  const [streetId, setStreetId] = useState<number | ''>('');
-  const [streets, setStreets] = useState<Street[]>([]);
-  const [houses, setHouses] = useState<string[]>([]);
-  const [slots, setSlots] = useState<DeliverySlot[]>([]);
+  const [areaId, setAreaId] = useState('');
+  const [addressId, setAddressId] = useState('');
 
-  const [loadingHouses, setLoadingHouses] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    setCart(loadCart());
-    setSlots(deliverySlots());
+    Promise.all([getJson<Menu>('/menu'), getJson<{ areas: Area[] }>('/addresses')])
+      .then(([m, a]) => {
+        setMenu(m);
+        setAreas(a.areas);
+        // Keep only items still on the menu since the cart was saved.
+        const ids = new Set(m.items.map((i) => i.id));
+        setCart(Object.fromEntries(Object.entries(loadCart()).filter(([id]) => ids.has(id))));
+      })
+      .catch(() => setLoadError("Couldn't load the menu. Check your connection and refresh to try again."));
   }, []);
 
-  useEffect(() => {
-    fetch('/api/validate-address/', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ type: 'streets' }),
-    })
-      .then((res) => res.json())
-      .then((data) => setStreets(data.streets || []))
-      .catch(() => setError("Couldn't load the estate streets. Refresh to try again."));
-  }, []);
+  const groups = useMemo(() => groupByCategory(menu?.items ?? []), [menu]);
+  const byId = useMemo(() => new Map((menu?.items ?? []).map((i) => [i.id, i])), [menu]);
+  const maxQuantity = menu?.max_quantity ?? 20;
+  const fee = menu?.delivery_fee_kobo ?? 0;
+  const slots = menu?.accepts_orders ? menu.slots : [];
 
   const lines = useMemo(
     () =>
       Object.entries(cart)
-        .map(([id, quantity]) => ({ item: orderItemsById.get(id)!, quantity }))
+        .map(([id, quantity]) => ({ item: byId.get(id) as MenuItem, quantity }))
         .filter((l) => l.item && l.quantity > 0),
-    [cart],
+    [cart, byId],
   );
   const itemCount = lines.reduce((n, l) => n + l.quantity, 0);
-  const subtotal = lines.reduce((sum, l) => sum + l.item.priceNaira * l.quantity, 0);
-  const total = subtotal + DELIVERY_FEE_NAIRA;
+  const subtotal = lines.reduce((sum, l) => sum + l.item.price_kobo * l.quantity, 0);
+  const total = subtotal + fee;
+  const houses = areas.find((a) => a.id === areaId)?.addresses ?? [];
 
   const setQuantity = (id: string, quantity: number) => {
     setCart((prev) => {
       const next = { ...prev };
       if (quantity <= 0) delete next[id];
-      else next[id] = Math.min(quantity, MAX_QUANTITY);
+      else next[id] = Math.min(quantity, maxQuantity);
       saveCart(next);
       return next;
     });
-  };
-
-  const handleStreetChange = async (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const id = parseInt(e.target.value, 10);
-    setStreetId(Number.isNaN(id) ? '' : id);
-    setDetails((prev) => ({ ...prev, house_number: '' }));
-    setHouses([]);
-    if (Number.isNaN(id)) return;
-
-    setLoadingHouses(true);
-    try {
-      const res = await fetch('/api/validate-address/', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ type: 'houses', street_id: id }),
-      });
-      const data = await res.json();
-      setHouses(data.houses?.map((h: { house_number: string }) => h.house_number) || []);
-    } catch {
-      setError("Couldn't load house numbers. Try choosing the street again.");
-    } finally {
-      setLoadingHouses(false);
-    }
   };
 
   const handlePay = async (e: React.FormEvent) => {
@@ -125,39 +96,37 @@ export default function BookingForm() {
 
     if (!details.customer_name.trim()) return setError('Enter your name');
     if (details.customer_phone.replace(/\D/g, '').length < 10) return setError('Enter a valid phone number');
-    if (!streetId || !details.house_number) return setError('Choose your street and house');
-    if (!details.preferred_time) return setError('Choose a delivery time');
+    if (!addressId) return setError('Choose your street and house');
+    if (!details.deliver_at) return setError('Choose a delivery time');
 
     setSubmitting(true);
     try {
-      const res = await fetch('/api/checkout/', {
+      const data = await getJson<{ url: string }>('/orders/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...details,
-          street_id: streetId,
-          items: lines.map((l) => ({ id: l.item.id, quantity: l.quantity })),
+          address_id: addressId,
+          items: lines.map((l) => ({ item_id: l.item.id, quantity: l.quantity })),
+          return_url: `${window.location.origin}/book/confirmation/`,
         }),
       });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.url) {
-        setError(data.error || 'Something went wrong. Please try again.');
-        setSubmitting(false);
-        return;
-      }
       window.location.href = data.url;
-    } catch {
-      setError('No connection. Check your internet and try again.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No connection. Check your internet and try again.');
       setSubmitting(false);
     }
   };
 
+  if (loadError) return <div className="booking-error">{loadError}</div>;
+  if (!menu) return <p className="booking-hint">Loading the menu…</p>;
+
   if (step === 'menu') {
-    const group = orderGroups[groupIndex];
+    const group = groups[Math.min(groupIndex, groups.length - 1)];
     return (
       <div className="order-menu">
         <div className="order-tabs" role="tablist" aria-label="Menu sections">
-          {orderGroups.map((g, i) => (
+          {groups.map((g, i) => (
             <button
               key={g.title}
               type="button"
@@ -172,14 +141,14 @@ export default function BookingForm() {
         </div>
 
         <ul className="order-items">
-          {group.items.map((item) => {
+          {group?.items.map((item) => {
             const quantity = cart[item.id] ?? 0;
             return (
               <li key={item.id} className="order-item">
                 <div className="order-item__text">
                   <span className="order-item__name">{item.name}</span>
                   {item.description && <span className="order-item__desc">{item.description}</span>}
-                  <span className="order-item__price">{formatNaira(item.priceNaira)}</span>
+                  <span className="order-item__price">{formatKobo(item.price_kobo)}</span>
                 </div>
                 {quantity === 0 ? (
                   <button type="button" className="order-add" onClick={() => setQuantity(item.id, 1)}>
@@ -194,7 +163,7 @@ export default function BookingForm() {
                     <button
                       type="button"
                       aria-label="One more"
-                      disabled={quantity >= MAX_QUANTITY}
+                      disabled={quantity >= maxQuantity}
                       onClick={() => setQuantity(item.id, quantity + 1)}
                     >
                       +
@@ -208,7 +177,7 @@ export default function BookingForm() {
 
         <div className="order-bar">
           <span>
-            {itemCount === 0 ? 'Nothing added yet' : `${itemCount} item${itemCount === 1 ? '' : 's'} · ${formatNaira(subtotal)}`}
+            {itemCount === 0 ? 'Nothing added yet' : `${itemCount} item${itemCount === 1 ? '' : 's'} · ${formatKobo(subtotal)}`}
           </span>
           <button
             type="button"
@@ -244,19 +213,19 @@ export default function BookingForm() {
               <span>
                 {l.quantity} × {l.item.name}
               </span>
-              <span>{formatNaira(l.item.priceNaira * l.quantity)}</span>
+              <span>{formatKobo(l.item.price_kobo * l.quantity)}</span>
             </li>
           ))}
-          {DELIVERY_FEE_NAIRA > 0 && (
+          {fee > 0 && (
             <li>
               <span>Delivery</span>
-              <span>{formatNaira(DELIVERY_FEE_NAIRA)}</span>
+              <span>{formatKobo(fee)}</span>
             </li>
           )}
         </ul>
         <p className="order-receipt__total">
           <span>Total</span>
-          <span>{formatNaira(total)}</span>
+          <span>{formatKobo(total)}</span>
         </p>
       </div>
 
@@ -301,41 +270,49 @@ export default function BookingForm() {
       </div>
 
       <div className="booking-field">
-        <label htmlFor="street_id">Street</label>
-        <select id="street_id" value={streetId} onChange={handleStreetChange} required>
-          <option value="">Select street</option>
-          {streets.map((street) => (
-            <option key={street.id} value={street.id}>
-              {street.street_name}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      <div className="booking-field">
-        <label htmlFor="house_number">House number</label>
+        <label htmlFor="street">Street</label>
         <select
-          id="house_number"
-          value={details.house_number}
-          onChange={(e) => setDetails((prev) => ({ ...prev, house_number: e.target.value }))}
-          disabled={!streetId || houses.length === 0}
+          id="street"
+          value={areaId}
+          onChange={(e) => {
+            setAreaId(e.target.value);
+            setAddressId('');
+          }}
           required
         >
-          <option value="">{loadingHouses ? 'Loading…' : 'Select house'}</option>
-          {houses.map((house) => (
-            <option key={house} value={house}>
-              {house}
+          <option value="">Select street</option>
+          {areas.map((area) => (
+            <option key={area.id} value={area.id}>
+              {area.name}
             </option>
           ))}
         </select>
       </div>
 
       <div className="booking-field">
-        <label htmlFor="preferred_time">Delivery time (today)</label>
+        <label htmlFor="house">House number</label>
         <select
-          id="preferred_time"
-          value={details.preferred_time}
-          onChange={(e) => setDetails((prev) => ({ ...prev, preferred_time: e.target.value }))}
+          id="house"
+          value={addressId}
+          onChange={(e) => setAddressId(e.target.value)}
+          disabled={!areaId}
+          required
+        >
+          <option value="">Select house</option>
+          {houses.map((house) => (
+            <option key={house.id} value={house.id}>
+              {house.label}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div className="booking-field">
+        <label htmlFor="deliver_at">Delivery time (today)</label>
+        <select
+          id="deliver_at"
+          value={details.deliver_at}
+          onChange={(e) => setDetails((prev) => ({ ...prev, deliver_at: e.target.value }))}
           required
         >
           <option value="">Select a time</option>
@@ -360,7 +337,7 @@ export default function BookingForm() {
       </div>
 
       <button type="submit" disabled={submitting} className="booking-submit">
-        {submitting ? 'Opening Paystack…' : `Pay ${formatNaira(total)}`}
+        {submitting ? 'Opening Paystack…' : `Pay ${formatKobo(total)}`}
       </button>
 
       <p className="booking-footnote">
