@@ -32,7 +32,7 @@ export function Footer() {
 
       <a
         className="site-footer__credit"
-        href="https://nanotekai.vercel.app/"
+        href="https://nanotekai.com/"
         target="_blank"
         rel="noopener noreferrer"
       >
