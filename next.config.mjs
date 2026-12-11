@@ -40,7 +40,7 @@ const nextConfig = {
   // footer's Staff link still work.
   async redirects() {
     return [
-      { source: '/admin/:path*', destination: 'https://nanotek-commerce.vercel.app/dashboard/orders', permanent: false },
+      { source: '/admin/:path*', destination: 'https://commerce.nanotekai.com/dashboard/orders', permanent: false },
     ];
   },
 };

@@ -6,11 +6,11 @@
  */
 
 export const COMMERCE_API = (
-  process.env.NEXT_PUBLIC_COMMERCE_API ?? 'https://nanotek-commerce.vercel.app/api/public/courtyard-cafe'
+  process.env.NEXT_PUBLIC_COMMERCE_API ?? 'https://commerce.nanotekai.com/api/public/courtyard-cafe'
 ).replace(/\/$/, '');
 
 /** Where staff manage delivery orders. */
-export const COMMERCE_ORDERS_BOARD = 'https://nanotek-commerce.vercel.app/dashboard/orders';
+export const COMMERCE_ORDERS_BOARD = 'https://commerce.nanotekai.com/dashboard/orders';
 
 export interface MenuItem {
   id: string;
