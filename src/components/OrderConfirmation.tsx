@@ -12,7 +12,10 @@ import { CART_KEY } from './ClearCart';
  * Paystack itself, so a customer can't fake a paid order by editing the URL.
  */
 export default function OrderConfirmation() {
-  const reference = (useSearchParams().get('order') ?? '').slice(0, 40);
+  const params = useSearchParams();
+  const reference = (params.get('order') ?? '').slice(0, 40);
+  // Set by Paystack's "Cancel payment" button. Only changes the wording: the order is still checked.
+  const canceled = params.get('cancelled') === '1';
   const [state, setState] = useState<
     | { kind: 'loading' }
     | { kind: 'paid'; order: OrderSummary }
@@ -89,14 +92,16 @@ export default function OrderConfirmation() {
 
   const message =
     state.kind === 'unpaid'
-      ? "Your payment didn't go through, so nothing was charged. You can try again."
+      ? canceled
+        ? 'You canceled the payment, so nothing was charged. Your order is still here if you want to try again.'
+        : "Your payment didn't go through, so nothing was charged. You can try again."
       : state.message === 'Order not found' || state.message === "We couldn't find that order."
         ? "We couldn't find that order."
         : `${state.message} If you were charged, call us on ${contact.phoneDisplay}${reference ? ` with reference ${reference}` : ''}.`;
 
   return (
     <>
-      <h1>Order not confirmed</h1>
+      <h1>{state.kind === 'unpaid' && canceled ? 'Payment canceled' : 'Order not confirmed'}</h1>
       <div className="booking-error">{message}</div>
       <div className="booking-next">
         <Link href="/book/" className="booking-cta">
