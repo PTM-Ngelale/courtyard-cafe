@@ -2,6 +2,7 @@ import { Fragment } from "react";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/Button";
+import { MagneticButton } from "@/components/MagneticButton";
 import { Tag } from "@/components/Tag";
 import { Photo } from "@/components/Photo";
 import { Logo } from "@/components/Logo";
@@ -39,9 +40,7 @@ export default async function HomePage() {
               afternoon. We&apos;re here from morning till late.
             </p>
             <div className="hero__actions">
-              <Button href="/book/" variant="primary">
-                Order now
-              </Button>
+              <MagneticButton href="/book/">Order now</MagneticButton>
               <Button href="/menu/" variant="ghost">
                 See the menu
               </Button>
