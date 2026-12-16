@@ -41,7 +41,16 @@ export function useGlidePill<T extends HTMLElement>(activeKey: unknown) {
       b.dataset.glide = '';
     };
     place(true);
-    const ro = new ResizeObserver(() => place(false));
+    // The observer also fires once straight after observe(): skip that call, or it
+    // would replace the glide just started with a jump.
+    let first = true;
+    const ro = new ResizeObserver(() => {
+      if (first) {
+        first = false;
+        return;
+      }
+      place(false);
+    });
     ro.observe(b);
     return () => ro.disconnect();
   }, [activeKey]);
