@@ -3,6 +3,7 @@
 import { useRef, useState, type KeyboardEvent } from 'react';
 import type { MenuGroup as MenuGroupData } from '@/data/menu';
 import { MenuGroup } from '@/components/MenuGroup';
+import { useGlidePill } from '@/components/useGlidePill';
 
 export interface MenuSection {
   id: string;
@@ -18,6 +19,7 @@ export interface MenuSection {
 export function MenuTabs({ sections }: { sections: MenuSection[] }) {
   const [active, setActive] = useState(0);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  const { box, pill } = useGlidePill<HTMLDivElement>(active);
 
   function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
     const last = sections.length - 1;
@@ -35,7 +37,8 @@ export function MenuTabs({ sections }: { sections: MenuSection[] }) {
 
   return (
     <div className="menu-tabs">
-      <div className="menu-tabs__list" role="tablist" aria-label="Food menu" onKeyDown={onKeyDown}>
+      <div ref={box} className="menu-tabs__list" role="tablist" aria-label="Food menu" onKeyDown={onKeyDown}>
+        <span ref={pill} className="glide-pill" aria-hidden="true" />
         {sections.map((section, i) => (
           <button
             key={section.id}

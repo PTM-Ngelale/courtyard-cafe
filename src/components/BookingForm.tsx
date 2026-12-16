@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { formatKobo, getJson, groupByCategory, type Area, type Menu, type MenuItem } from '@/lib/commerce';
 import { CART_KEY } from './ClearCart';
+import { useGlidePill } from './useGlidePill';
 
 /**
  * Delivery order form for Reef Court Estate residents. The menu, prices,
@@ -49,6 +50,29 @@ export default function BookingForm() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // The menu wipes in over its skeleton once, the first time it loads.
+  const [revealed, setRevealed] = useState(false);
+  const { box: tabBox, pill: tabPill } = useGlidePill<HTMLDivElement>(`${groupIndex}-${step}-${menu ? 1 : 0}`);
+  const payFill = useRef<HTMLSpanElement>(null);
+
+  // While Paystack opens, the Pay button is its own progress bar. There's no real
+  // progress to report, so it eases toward 90% and never claims to be done early.
+  useEffect(() => {
+    const f = payFill.current;
+    if (!f) return;
+    if (!submitting) {
+      f.style.width = '0%';
+      return;
+    }
+    const t0 = performance.now();
+    let raf = 0;
+    const step = (now: number) => {
+      f.style.width = `${(90 * (1 - Math.exp(-(now - t0) / 1800))).toFixed(2)}%`;
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [submitting]);
 
   useEffect(() => {
     Promise.all([getJson<Menu>('/menu'), getJson<{ areas: Area[] }>('/addresses')])
@@ -119,13 +143,17 @@ export default function BookingForm() {
   };
 
   if (loadError) return <div className="booking-error">{loadError}</div>;
-  if (!menu) return <p className="booking-hint">Loading the menu…</p>;
+  if (!menu) return <MenuSkeleton />;
 
   if (step === 'menu') {
     const group = groups[Math.min(groupIndex, groups.length - 1)];
     return (
-      <div className="order-menu">
-        <div className="order-tabs" role="tablist" aria-label="Menu sections">
+      <div
+        className={`order-menu${revealed ? '' : ' handoff'}`}
+        onAnimationEnd={(e) => e.target === e.currentTarget && setRevealed(true)}
+      >
+        <div ref={tabBox} className="order-tabs" role="tablist" aria-label="Menu sections">
+          <span ref={tabPill} className="glide-pill" aria-hidden="true" />
           {groups.map((g, i) => (
             <button
               key={g.title}
@@ -336,13 +364,40 @@ export default function BookingForm() {
         />
       </div>
 
-      <button type="submit" disabled={submitting} className="booking-submit">
-        {submitting ? 'Opening Paystack…' : `Pay ${formatKobo(total)}`}
+      <button type="submit" disabled={submitting} className="booking-submit morph-pay" data-busy={submitting || undefined}>
+        <span ref={payFill} className="morph-pay__fill" aria-hidden="true" />
+        <span className="morph-pay__label">Pay {formatKobo(total)}</span>
       </button>
+      <p className="booking-hint morph-pay__status" aria-live="polite">
+        {submitting ? 'Opening Paystack…' : ''}
+      </p>
 
       <p className="booking-footnote">
         Only Reef Court Estate residents can order. Same-day delivery only.
       </p>
     </form>
+  );
+}
+
+/** Shaped like the order menu (tabs, then dish rows) so the real one can wipe in over it. */
+function MenuSkeleton() {
+  return (
+    <div className="order-skeleton" role="status" aria-label="Loading the menu">
+      <div className="order-skeleton__tabs">
+        {[72, 96, 64, 84].map((w) => (
+          <i key={w} style={{ width: w }} />
+        ))}
+      </div>
+      {[0, 1, 2, 3, 4].map((n) => (
+        <div key={n} className="order-skeleton__row">
+          <div>
+            <i style={{ width: `${55 - n * 5}%` }} />
+            <i style={{ width: `${80 - n * 6}%`, height: 10 }} />
+            <i style={{ width: 56, height: 10 }} />
+          </div>
+          <i className="order-skeleton__add" />
+        </div>
+      ))}
+    </div>
   );
 }

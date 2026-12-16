@@ -455,3 +455,114 @@
   font-weight: 700;
   font-size: 16px;
 }
+
+/* ===================== High-craft transitions ===================== */
+
+/* Order tabs: the ink pill glides between sections (see useGlidePill). */
+.order-tabs .glide-pill {
+  background: var(--ink);
+}
+.order-tabs[data-glide] .order-tab {
+  background: transparent;
+}
+.order-tabs[data-glide] .order-tab.is-active {
+  background: transparent;
+  border-color: transparent;
+}
+
+/* Skeleton handoff: shaped like the order menu, with a shimmer. When the menu
+   arrives it wipes in over this, left to right behind a soft edge. */
+.order-skeleton i {
+  display: block;
+  height: 14px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--divider-soft) 30%, rgba(28, 35, 32, 0.03) 50%, var(--divider-soft) 70%) 0 0 / 300% 100%;
+  animation: order-shimmer 1.4s linear infinite;
+}
+.order-skeleton__tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.order-skeleton__tabs i {
+  height: 34px;
+}
+.order-skeleton__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--divider-soft);
+}
+.order-skeleton__row > div {
+  flex: 1;
+  display: grid;
+  gap: 7px;
+}
+.order-skeleton .order-skeleton__add {
+  flex: none;
+  width: 58px;
+  height: 34px;
+}
+@keyframes order-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
+@keyframes handoff {
+  from {
+    -webkit-mask-image: linear-gradient(90deg, #000 45%, transparent 55%);
+    mask-image: linear-gradient(90deg, #000 45%, transparent 55%);
+    -webkit-mask-position: 100% 0;
+    mask-position: 100% 0;
+  }
+  to {
+    -webkit-mask-image: linear-gradient(90deg, #000 45%, transparent 55%);
+    mask-image: linear-gradient(90deg, #000 45%, transparent 55%);
+    -webkit-mask-position: 0 0;
+    mask-position: 0 0;
+  }
+}
+/* The mask exists only while the animation runs, so the sticky order bar isn't clipped after. */
+.order-menu.handoff {
+  -webkit-mask-size: 300% 100%;
+  mask-size: 300% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  animation: handoff 0.6s cubic-bezier(0.5, 0, 0.3, 1) backwards;
+}
+
+/* Button to progress: Pay becomes its own bar while Paystack opens, then turns back on an error. */
+.morph-pay {
+  position: relative;
+  overflow: hidden;
+  display: block;
+  margin-inline: auto;
+  transition: height 0.45s cubic-bezier(0.6, 0, 0.2, 1), padding 0.45s cubic-bezier(0.6, 0, 0.2, 1),
+    border-radius 0.45s cubic-bezier(0.6, 0, 0.2, 1), background var(--dur-fast) var(--ease-out);
+  height: 44px;
+}
+.morph-pay[data-busy],
+.morph-pay[data-busy]:disabled {
+  height: 6px;
+  padding: 0;
+  border-radius: 999px;
+  background: var(--divider);
+  cursor: progress;
+}
+.morph-pay__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  background: var(--gold-deep);
+}
+.morph-pay__label {
+  position: relative;
+  transition: opacity 0.2s;
+}
+.morph-pay[data-busy] .morph-pay__label {
+  opacity: 0;
+}
+.morph-pay__status:empty {
+  display: none;
+}
