@@ -18,7 +18,6 @@ export default function GalleryPage() {
       <Header />
       <main id="top">
         <section className="section menu-intro" data-reveal>
-          <p className="kicker">On the pass</p>
           <h1>Gallery</h1>
           <p className="menu-intro__lede">
             Some of what comes out of our kitchen. We post more on Instagram.

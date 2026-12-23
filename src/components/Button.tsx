@@ -1,8 +1,8 @@
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 
 /**
- * Outlined link-button — every "button" in this design is a link (menu anchor,
- * phone, email, nav CTA). Variants: primary (gold outline) | ghost (borderless).
+ * Link-button — every "button" in this design is a link (menu anchor,
+ * phone, email, nav CTA). Variants: primary (filled) | ghost (outlined).
  * On a dark ground, put `.on-dark` on an ancestor to retint (see globals.css).
  */
 interface ButtonProps extends AnchorHTMLAttributes<HTMLAnchorElement> {

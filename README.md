@@ -49,7 +49,7 @@ link are the real details; still outstanding:
 
 | Field | Placeholder |
 | --- | --- |
-| `site.url` | `https://www.thecourtyard.ng` — set to the real domain (drives canonical + OG URLs) |
+| `site.url` | `https://courtyardcafeph.com` — set to the real domain (drives canonical + OG URLs) |
 
 `contact.email` is intentionally blank — the Visit section drops the email
 button and the JSON-LD omits `email` when it's empty. Set it in `site.ts` to

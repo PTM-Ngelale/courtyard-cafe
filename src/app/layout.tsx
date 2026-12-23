@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Inter, Marcellus } from "next/font/google";
 import "./globals.css";
 import { site, contact, openingHoursSpecification } from "@/data/site";
 import { RevealMotion } from "@/components/RevealMotion";
@@ -9,6 +9,14 @@ const inter = Inter({
   weight: ["400", "500", "600"],
   display: "swap",
   variable: "--font-inter",
+});
+
+// Headings: carved capitals close to the lettering in the cafe's logo.
+const marcellus = Marcellus({
+  subsets: ["latin"],
+  weight: "400",
+  display: "swap",
+  variable: "--font-marcellus",
 });
 
 const TITLE = `${site.name}, Port Harcourt`;
@@ -89,7 +97,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={inter.variable} suppressHydrationWarning>
+    <html lang="en" className={`${inter.variable} ${marcellus.variable}`} suppressHydrationWarning>
       <body>
         <script
           type="application/ld+json"
