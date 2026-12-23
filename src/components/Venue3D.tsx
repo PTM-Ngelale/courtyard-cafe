@@ -15,7 +15,7 @@ export function Venue3D() {
     <div className="venue3d" data-reveal>
       <iframe
         src="/3d/courtyard.html"
-        title="3D model of The Courtyard: the cafe with the kitchen behind it, the umbrella patio, the lawn and the thatched bush bar"
+        title="3D model of The Courtyard: the cafe with the kitchen behind it, the umbrella patio and the thatched bush bar"
         loading="lazy"
         sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
       />
