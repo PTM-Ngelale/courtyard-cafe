@@ -128,7 +128,7 @@ export default async function HomePage() {
               <h2 id="space-title">Find your spot</h2>
             </div>
             <p className="section-subline">
-              The cafe, the umbrellas on the patio, the lawn or the bush bar.
+              The cafe, the umbrellas on the patio or the bush bar.
             </p>
           </div>
           <Venue3D />
