@@ -27,9 +27,7 @@
   --gold-mid: #b8944f;
 
   /* Dark band */
-  --dark-band: #173a2a;
-  --green: #1e4a36;
-  --green-deep: #153527;
+  --dark-band: #1c2320;
   --cream-100: #fffdfc;
   --cream-200: #f4ece7;
 
@@ -213,12 +211,12 @@ a:hover {
 }
 
 .btn--primary {
-  background: var(--green);
+  background: var(--gold-deep);
   color: var(--cream-100);
 }
 
 .btn--primary:hover {
-  background: var(--green-deep);
+  background: #745626;
   color: var(--cream-100);
 }
 
@@ -237,7 +235,7 @@ a:hover {
   flex-shrink: 0;
 }
 
-/* On green grounds (hero, Visit) */
+/* On the dark Visit band */
 .on-dark .btn--primary {
   background: var(--gold-light);
   color: var(--ink);
@@ -907,12 +905,10 @@ a:hover {
    Page sections
    ========================================================================= */
 
-/* ---- Hero: green panel, one big photo running to the edge ---- */
+/* ---- Hero: cream panel, one big photo running to the edge ---- */
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  background: var(--dark-band);
-  color: var(--cream-100);
 }
 
 .hero__text {
@@ -927,7 +923,7 @@ a:hover {
 .hero__lede {
   font-size: 18px;
   line-height: 1.6;
-  color: var(--cream-200);
+  color: var(--ink-2);
   max-width: 42ch;
   margin: 0 0 30px;
 }
@@ -941,7 +937,7 @@ a:hover {
 .hero__meta {
   margin-top: 30px;
   font-size: 15px;
-  color: var(--gold-light);
+  color: var(--gold-deep);
 }
 
 .hero__photo {
@@ -1046,6 +1042,11 @@ a:hover {
   grid-template-columns: 1fr;
   gap: clamp(28px, 5vw, 72px);
   background-color: var(--dark-band);
+  background-image: radial-gradient(
+    120% 80% at 15% 0%,
+    rgba(168, 129, 63, 0.22),
+    transparent 70%
+  );
 }
 
 @media (min-width: 640px) {

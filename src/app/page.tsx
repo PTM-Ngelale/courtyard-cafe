@@ -24,7 +24,7 @@ export default async function HomePage() {
 
       <main id="top">
         {/* ===================== Hero ===================== */}
-        <section className="hero on-dark">
+        <section className="hero">
           <div className="hero__text" data-reveal-stagger>
             <h1>All-day breakfast, under the ferns</h1>
             <p className="hero__lede">
