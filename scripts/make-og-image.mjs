@@ -20,9 +20,9 @@ const overlay = Buffer.from(
   `<svg width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#153527" stop-opacity="0.15"/>
-        <stop offset="60%" stop-color="#153527" stop-opacity="0.35"/>
-        <stop offset="100%" stop-color="#153527" stop-opacity="0.82"/>
+        <stop offset="0%" stop-color="#1c2320" stop-opacity="0.15"/>
+        <stop offset="60%" stop-color="#1c2320" stop-opacity="0.35"/>
+        <stop offset="100%" stop-color="#1c2320" stop-opacity="0.82"/>
       </linearGradient>
     </defs>
     <rect width="${W}" height="${H}" fill="url(#g)"/>
