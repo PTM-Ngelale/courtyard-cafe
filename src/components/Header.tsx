@@ -7,11 +7,10 @@ import { Button } from "./Button";
 
 const LINKS = [
   // Absolute so the header works from /menu and /book too; on the home page
-  // "/#about" is a same-page jump, no reload.
-  { href: "/#about", label: "About" },
+  // "/#visit" is a same-page jump, no reload.
   { href: "/menu/", label: "Menu" },
   { href: "/gallery/", label: "Gallery" },
-  { href: "/book/", label: "Order now" },
+  { href: "/#visit", label: "Visit" },
 ];
 
 export function Header() {
@@ -62,8 +61,8 @@ export function Header() {
             {l.label}
           </a>
         ))}
-        <Button href="/#visit" variant="primary" className="site-header__cta">
-          Visit us
+        <Button href="/book/" variant="primary" className="site-header__cta">
+          Order now
         </Button>
       </nav>
     </header>

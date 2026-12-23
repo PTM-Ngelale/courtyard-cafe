@@ -3,7 +3,7 @@
 import { useRef, type ReactNode } from 'react';
 
 /**
- * The outlined primary button, but it leans toward a mouse cursor that comes
+ * The primary button, but it leans toward a mouse cursor that comes
  * close, and its label leans further. Springs back when the cursor leaves.
  * Mouse only: on touch screens and with reduced motion it stays put.
  */

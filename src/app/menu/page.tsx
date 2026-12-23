@@ -26,7 +26,6 @@ export default async function MenuPage() {
       <Header />
       <main id="top">
         <section className="section menu-intro" data-reveal>
-          <p className="kicker">The Courtyard Cafe</p>
           <h1>Menu</h1>
           <p className="menu-intro__lede">
             Breakfast, lunch and the bar. {hoursSummary.hero}.
@@ -43,7 +42,6 @@ export default async function MenuPage() {
         <section id="food" className="section section--bordered">
           <div className="section-head" data-reveal>
             <div>
-              <p className="kicker">Kitchen</p>
               <h2>Food</h2>
             </div>
             <p className="section-subline">{hoursSummary.kitchen}</p>
@@ -62,7 +60,6 @@ export default async function MenuPage() {
         <section id="drinks" className="section drinks">
           <div className="section-head" data-reveal>
             <div>
-              <p className="kicker">Bar</p>
               <h2>Drinks</h2>
             </div>
             <p className="section-subline">{hoursSummary.bar}</p>

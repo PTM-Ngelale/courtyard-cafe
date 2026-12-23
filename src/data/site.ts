@@ -3,7 +3,7 @@
  *
  * Address, phone, opening hours and the Instagram link are the cafe's real
  * details. `email` is intentionally blank (the Visit button and JSON-LD both
- * drop it when empty). Still to set before launch: `site.url` (production domain).
+ * drop it when empty).
  */
 
 export const site = {
@@ -11,9 +11,9 @@ export const site = {
   shortName: "The Courtyard",
   tagline: "Where every moment blooms",
   description:
-    "A café and kitchen in Port Harcourt. Long breakfasts, easy lunches and something cold in a tall glass.",
+    "All-day breakfast, jollof, burgers, pasta and milkshakes at Reef Court Estate, Port Harcourt. Same-day delivery to homes in the estate.",
   // Production domain — drives canonical links and Open Graph URLs.
-  url: "https://www.thecourtyard.ng",
+  url: "https://courtyardcafeph.com",
 };
 
 export const contact = {

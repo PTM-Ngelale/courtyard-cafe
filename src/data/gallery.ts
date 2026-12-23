@@ -18,6 +18,3 @@ export const GALLERY: GalleryPhoto[] = [
   { name: 'springrolls', alt: 'Spring rolls and samosas with pepper dip', caption: 'Spring rolls, samosas and pepper dip' },
   { name: 'milkshake', alt: 'Strawberry milkshake', caption: 'Strawberry milkshake' },
 ];
-
-/** The three the home page shows before "See the gallery". */
-export const GALLERY_PREVIEW = GALLERY.slice(0, 3);
