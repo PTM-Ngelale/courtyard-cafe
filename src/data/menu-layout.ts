@@ -1,12 +1,10 @@
 /**
  * How the menu is arranged on the site: food into tabs, drinks in serving
  * order, and the dishes the home page previews. Shared by the home page and
- * /menu so both always show the same prices, which come from NanoTek Commerce
- * (see live-menu.ts).
+ * /menu so both always show the same prices, which come from menu.ts.
  */
 import type { MenuSection } from '@/components/MenuTabs';
-import { drinkOrder, foodSections, type MenuGroup, type MenuItem } from './menu';
-import { getMenuGroups } from './live-menu';
+import { drinkGroups, drinkOrder, foodGroups, foodSections, type MenuGroup, type MenuItem } from './menu';
 
 // Food groups arranged into the site's tabs; anything unassigned joins the last tab so no dish disappears.
 function arrangeFood(foodGroups: MenuGroup[]): MenuSection[] {
@@ -78,7 +76,7 @@ const FAVOURITE_DISHES: (Omit<Favourite, 'price'> & { group: string; dish: strin
   },
 ];
 
-/** A dish that's off the menu (switched off in Commerce) simply drops out of the preview. */
+/** A dish that's off the menu (removed from menu.ts) simply drops out of the preview. */
 function favourites(groups: MenuGroup[]): Favourite[] {
   return FAVOURITE_DISHES.flatMap(({ group, dish, desc, ...f }) => {
     const item: MenuItem | undefined = groups
@@ -88,11 +86,10 @@ function favourites(groups: MenuGroup[]): Favourite[] {
   });
 }
 
-export async function getMenuLayout() {
-  const { food, drinks } = await getMenuGroups();
+export function getMenuLayout() {
   return {
-    sections: arrangeFood(food),
-    drinks: arrangeDrinks(drinks),
-    favourites: favourites([...food, ...drinks]),
+    sections: arrangeFood(foodGroups),
+    drinks: arrangeDrinks(drinkGroups),
+    favourites: favourites([...foodGroups, ...drinkGroups]),
   };
 }

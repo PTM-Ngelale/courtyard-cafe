@@ -1,16 +1,7 @@
 /**
- * Delivery orders run on NanoTek Commerce: it holds the orderable menu and
- * prices, the Reef Court address list, delivery hours, the Paystack checkout
- * (settling to the cafe's own payout account) and the staff order board.
- * This site only shows the form and calls Commerce's public API from the browser.
+ * What the order form and confirmation page exchange with this site's own
+ * order API (src/app/api/menu, addresses and orders). Safe in the browser.
  */
-
-export const COMMERCE_API = (
-  process.env.NEXT_PUBLIC_COMMERCE_API ?? 'https://commerce.nanotekai.com/api/public/courtyard-cafe'
-).replace(/\/$/, '');
-
-/** Where staff manage delivery orders. */
-export const COMMERCE_ORDERS_BOARD = 'https://commerce.nanotekai.com/dashboard/orders';
 
 export interface MenuItem {
   id: string;
@@ -21,9 +12,7 @@ export interface MenuItem {
 }
 
 export interface Menu {
-  accepts_orders: boolean;
   delivery_fee_kobo: number;
-  address_mode: 'list' | 'free';
   max_quantity: number;
   slots: { value: string; label: string }[];
   items: MenuItem[];
@@ -58,7 +47,7 @@ export const lagosTime = (iso: string) =>
     .replace(':00', '')
     .toLowerCase();
 
-/** Menu items grouped by category, keeping Commerce's sort order. */
+/** Menu items grouped by category, keeping the menu's order. */
 export function groupByCategory(items: MenuItem[]) {
   const groups: { title: string; items: MenuItem[] }[] = [];
   for (const item of items) {
@@ -71,7 +60,7 @@ export function groupByCategory(items: MenuItem[]) {
 }
 
 export async function getJson<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${COMMERCE_API}${path}`, { ...init, cache: 'no-store' });
+  const res = await fetch(`/api${path}`, { ...init, cache: 'no-store' });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error((data as { error?: string }).error || 'Something went wrong. Please try again.');
   return data as T;

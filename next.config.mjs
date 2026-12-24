@@ -1,7 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // Delivery orders, payments and the staff board run on NanoTek Commerce
-  // (see src/lib/commerce.ts); this site only shows the order form.
+  // Ordering and the staff board need live API routes (Supabase, Paystack),
+  // so the site deploys as a full Next.js app rather than a static export.
 
   // Photos are pre-compressed to responsive WebP by
   // `scripts/optimize-images.mjs` and served from /public; the <Photo>
@@ -20,8 +20,9 @@ const nextConfig = {
 
   // Security headers. Other sites may not frame any page (the home page
   // frames /3d/courtyard.html itself, which 'self' allows), and the staff
-  // Referrer-Policy keeps the ?order= reference on the confirmation page
-  // from leaking to other sites.
+  // pages may not be framed at all. Referrer-Policy keeps the ?order= reference on the confirmation page
+  // from leaking to other sites. When two rules set the same header, the
+  // later one wins, so /admin/ comes last.
   async headers() {
     return [
       {
@@ -33,14 +34,13 @@ const nextConfig = {
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
         ],
       },
-    ];
-  },
-
-  // The staff order board moved to NanoTek Commerce. Old bookmarks and the
-  // footer's Staff link still work.
-  async redirects() {
-    return [
-      { source: '/admin/:path*', destination: 'https://commerce.nanotekai.com/dashboard/orders', permanent: false },
+      {
+        source: '/admin/:path*',
+        headers: [
+          { key: 'X-Frame-Options', value: 'DENY' },
+          { key: 'Content-Security-Policy', value: "frame-ancestors 'none'" },
+        ],
+      },
     ];
   },
 };
