@@ -16,11 +16,8 @@ export const metadata: Metadata = {
   alternates: { canonical: '/menu/' },
 };
 
-// Prices and dishes come from NanoTek Commerce; refresh every 5 minutes.
-export const revalidate = 300;
-
-export default async function MenuPage() {
-  const { sections, drinks } = await getMenuLayout();
+export default function MenuPage() {
+  const { sections, drinks } = getMenuLayout();
   return (
     <>
       <Header />

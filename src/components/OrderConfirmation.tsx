@@ -3,13 +3,13 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { formatKobo, getJson, lagosTime, type OrderSummary } from '@/lib/commerce';
+import { formatKobo, getJson, lagosTime, type OrderSummary } from '@/lib/orders-api';
 import { contact } from '@/data/site';
 import { CART_KEY } from './ClearCart';
 
 /**
- * The page Paystack returns customers to. Commerce checks the payment with
- * Paystack itself, so a customer can't fake a paid order by editing the URL.
+ * The page Paystack returns customers to. The server checks the payment
+ * with Paystack itself, so a customer can't fake a paid order by editing the URL.
  */
 export default function OrderConfirmation() {
   const params = useSearchParams();
@@ -26,7 +26,7 @@ export default function OrderConfirmation() {
   useEffect(() => {
     if (!reference) return;
     let cancelled = false;
-    getJson<OrderSummary>(`/orders/${encodeURIComponent(reference)}`)
+    getJson<OrderSummary>(`/orders/${encodeURIComponent(reference)}/`)
       .then((order) => {
         if (cancelled) return;
         if (order.paid) {

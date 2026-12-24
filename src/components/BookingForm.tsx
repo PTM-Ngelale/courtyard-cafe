@@ -1,13 +1,13 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { formatKobo, getJson, groupByCategory, type Area, type Menu, type MenuItem } from '@/lib/commerce';
+import { formatKobo, getJson, groupByCategory, type Area, type Menu, type MenuItem } from '@/lib/orders-api';
 import { CART_KEY } from './ClearCart';
 import { useGlidePill } from './useGlidePill';
 
 /**
  * Delivery order form for Reef Court Estate residents. The menu, prices,
- * delivery times and address list come from NanoTek Commerce, which also
+ * delivery times and address list come from this site's order API, which also
  * re-checks and re-prices everything before sending the customer to Paystack.
  */
 
@@ -75,7 +75,7 @@ export default function BookingForm() {
   }, [submitting]);
 
   useEffect(() => {
-    Promise.all([getJson<Menu>('/menu'), getJson<{ areas: Area[] }>('/addresses')])
+    Promise.all([getJson<Menu>('/menu/'), getJson<{ areas: Area[] }>('/addresses/')])
       .then(([m, a]) => {
         setMenu(m);
         setAreas(a.areas);
@@ -90,7 +90,7 @@ export default function BookingForm() {
   const byId = useMemo(() => new Map((menu?.items ?? []).map((i) => [i.id, i])), [menu]);
   const maxQuantity = menu?.max_quantity ?? 20;
   const fee = menu?.delivery_fee_kobo ?? 0;
-  const slots = menu?.accepts_orders ? menu.slots : [];
+  const slots = menu?.slots ?? [];
 
   const lines = useMemo(
     () =>
@@ -125,14 +125,13 @@ export default function BookingForm() {
 
     setSubmitting(true);
     try {
-      const data = await getJson<{ url: string }>('/orders/checkout', {
+      const data = await getJson<{ url: string }>('/orders/checkout/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...details,
           address_id: addressId,
           items: lines.map((l) => ({ item_id: l.item.id, quantity: l.quantity })),
-          return_url: `${window.location.origin}/book/confirmation/`,
         }),
       });
       window.location.href = data.url;
