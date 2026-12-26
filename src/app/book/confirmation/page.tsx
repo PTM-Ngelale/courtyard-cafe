@@ -8,8 +8,8 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-// Paystack sends the customer here as /book/confirmation/?order=CTY-...
-// The payment is checked with Paystack, through /api/orders, on every visit.
+// Paystack sends the customer here as /book/confirmation/?order=NTO-...
+// The payment is checked with NanoTek Commerce (which asks Paystack) on every visit.
 export default function ConfirmationPage() {
   return (
     <main className="booking-page">

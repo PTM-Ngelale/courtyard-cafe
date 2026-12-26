@@ -8,8 +8,12 @@ import { Venue3D } from "@/components/Venue3D";
 import { getMenuLayout } from "@/data/menu-layout";
 import { contact, hours, hoursSummary } from "@/data/site";
 
-export default function HomePage() {
-  const { favourites } = getMenuLayout();
+
+// Favourite prices come from NanoTek Commerce; refresh every 5 minutes.
+export const revalidate = 300;
+
+export default async function HomePage() {
+  const { favourites } = await getMenuLayout();
   // Wings lead: the breakfast photo is already the hero.
   const dishes = [...favourites].sort(
     (a, b) => Number(b.photo === "wings") - Number(a.photo === "wings"),
