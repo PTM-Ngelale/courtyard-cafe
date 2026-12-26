@@ -10,8 +10,9 @@
  *
  * `mark` mirrors the printed menu's symbols: favourite ★ · lighter 🌿 · spicy 🌶
  *
- * This file is the only place dishes and prices live: the menu page, the order
- * form and the checkout all read it.
+ * The live site takes dishes and prices from NanoTek Commerce (see live-menu.ts).
+ * This file supplies the marks and notes, and is the fallback if Commerce is down.
+ * Change prices in Commerce's Catalog, not here.
  */
 
 export type MenuMark = 'favourite' | 'lighter' | 'spicy';
